@@ -1,17 +1,4 @@
-﻿# Box Office Predictor
-
-Regression model predicting movie earnings from pre-release metadata, comparing against mean/median baselines using MAE and R², and outputting an 80% error range.
-
-## Run
-
-```bash
-pip install -r requirements.txt
-python -m src.train
-
-
-```powershell
-@'
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import argparse
 from pathlib import Path
@@ -38,6 +25,7 @@ LEAKAGE_COLS = {
     "num_votes",
     "oscars_won",
 }
+
 
 def make_synthetic_data(n: int = 400, seed: int = 42) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
@@ -66,11 +54,13 @@ def make_synthetic_data(n: int = 400, seed: int = 42) -> pd.DataFrame:
         "revenue": revenue,
     })
 
+
 def evaluate(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
     return {
         "mae": float(mean_absolute_error(y_true, y_pred)),
         "r2": float(r2_score(y_true, y_pred)),
     }
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -126,6 +116,7 @@ def main() -> None:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump({"pipeline": model, "target": args.target, "log_band_p80": log_band_p80}, args.out)
     print(f"Saved estimator to {args.out}")
+
 
 if __name__ == "__main__":
     main()
